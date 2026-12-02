@@ -91,3 +91,16 @@ class OllamaProvider:
         )
         resp.raise_for_status()
         return resp.json()["message"]["content"]
+
+    def pull_model(self, model_name: str, timeout: int = 300) -> dict:
+        """Download an Ollama model tag (e.g., 'smollm:135m') via /api/pull."""
+        tag = model_name.strip()
+        if not tag:
+            raise ValueError("Model name is required.")
+        resp = requests.post(
+            f"{self.base_url}/api/pull",
+            json={"name": tag, "stream": False},
+            timeout=timeout,
+        )
+        resp.raise_for_status()
+        return resp.json()

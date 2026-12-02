@@ -1,7 +1,7 @@
 {
   "app_name": "INIYA",
-  "version": "2.1.0",
-  "execution_mode": "local",
+  "version": "2.2.0",
+  "execution_mode": "hybrid",
   "hardware_budget": {
     "system_ram_gb": 8,
     "target_idle_ram_mb": 1800,
@@ -15,30 +15,76 @@
     "ollama": {
       "enabled": true,
       "base_url": "http://localhost:11434",
-      "default_model": "llama3.2:3b",
+      "default_model": "smollm:135m",
       "recommended_models": [
-        "llama3.2:3b",
-        "phi3:mini",
-        "qwen2.5:3b",
+        "smollm:135m",
+        "llama3.2:1b",
         "gemma2:2b",
-        "llama3.2:1b"
+        "qwen2.5:3b",
+        "phi3:mini",
+        "llama3.2:3b"
       ]
     },
     "llama_cpp": {
       "enabled": false,
       "base_url": "http://127.0.0.1:8080/v1",
-      "default_model": "local-gguf"
+      "default_model": "local-gguf",
+      "models": [
+        "local-gguf"
+      ]
+    },
+    "gemini": {
+      "enabled": true,
+      "base_url": "https://generativelanguage.googleapis.com/v1beta",
+      "model": "gemini-2.5-flash",
+      "models": [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-2.5-pro"
+      ],
+      "api_key_env": "GEMINI_API_KEY"
+    },
+    "openrouter": {
+      "enabled": true,
+      "base_url": "https://openrouter.ai/api/v1",
+      "model": "google/gemini-2.0-flash-exp:free",
+      "models": [
+        "google/gemini-2.0-flash-exp:free",
+        "deepseek/deepseek-chat-v3-0324:free",
+        "meta-llama/llama-3.3-70b-instruct:free",
+        "anthropic/claude-3.5-sonnet"
+      ],
+      "api_key_env": "OPENROUTER_API_KEY"
+    },
+    "nvidia": {
+      "enabled": true,
+      "base_url": "https://integrate.api.nvidia.com/v1",
+      "model": "meta/llama-3.1-8b-instruct",
+      "models": [
+        "meta/llama-3.1-8b-instruct",
+        "nvidia/llama-3.1-nemotron-70b-instruct",
+        "qwen/qwen2.5-coder-32b-instruct"
+      ],
+      "api_key_env": "NVIDIA_API_KEY"
     },
     "anthropic": {
-      "enabled": false,
+      "enabled": true,
       "base_url": "https://api.anthropic.com/v1",
       "model": "claude-sonnet-4-20250514",
+      "models": [
+        "claude-sonnet-4-20250514",
+        "claude-3-5-haiku-20241022"
+      ],
       "api_key_env": "ANTHROPIC_API_KEY"
     },
     "openai_compatible": {
-      "enabled": false,
+      "enabled": true,
       "base_url": "https://api.openai.com/v1",
       "model": "gpt-4o-mini",
+      "models": [
+        "gpt-4o-mini",
+        "gpt-4o"
+      ],
       "api_key_env": "OPENAI_API_KEY"
     }
   },
@@ -46,6 +92,7 @@
     "default_workspace": ".",
     "require_diff_approval": true,
     "auto_escalate_after_local_failures": 2,
+    "token_budget": 1800,
     "ignored_dirs": [
       ".git",
       ".venv",

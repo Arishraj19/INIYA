@@ -1,6 +1,7 @@
 """Coworker project folder analyzer, file diff/apply tools, and prompt composer."""
 
 import difflib
+import re
 import shutil
 import subprocess
 import sys
@@ -134,9 +135,20 @@ def analyze_project_folder(
 
     entrypoints = [
         candidate
-        for candidate in ("app.py", "agent.py", "main.py", "backend/server.py", "desktop/package.json")
+        for candidate in (
+            "iniya_desktop.py",
+            "app.py",
+            "agent.py",
+            "main.py",
+            "backend/server.py",
+            "desktop/package.json",
+            "run_iniya_desktop.bat",
+            "run_mycloudagent.bat",
+        )
         if candidate in rel_files
     ]
+
+    interconnections = build_file_interconnections(root, rel_files)
 
     return {
         "workspace": str(root),
@@ -146,9 +158,83 @@ def analyze_project_folder(
         "detected_stacks": detected_stacks,
         "extensions": dict(ext_counts.most_common(12)),
         "entrypoints": entrypoints,
+        "interconnections": interconnections,
         "findings": findings,
         "tree": _build_tree(root, ignored),
     }
+
+
+def build_file_interconnections(root: Path, rel_files: list[str], max_files: int = 40) -> list[str]:
+    """Map local import/module connections between project files."""
+    rel_set = set(rel_files)
+    connections: list[str] = []
+
+    for rel in rel_files[:max_files]:
+        if not rel.endswith((".py", ".ts", ".tsx", ".js", ".jsx")):
+            continue
+        file_path = root / rel
+        try:
+            text = file_path.read_text(encoding="utf-8", errors="replace")[:8000]
+        except OSError:
+            continue
+
+        targets: list[str] = []
+        if rel.endswith(".py"):
+            for mod in re.findall(r"^\s*(?:from|import)\s+([A-Za-z0-9_.]+)", text, re.MULTILINE):
+                mod_path = mod.replace(".", "/")
+                for cand in (f"{mod_path}.py", f"{mod_path}/__init__.py"):
+                    if cand in rel_set and cand != rel and cand not in targets:
+                        targets.append(cand)
+        else:
+            parent = Path(rel).parent
+            for imp in re.findall(r"""from\s+["'](\.[^"']+)["']""", text):
+                joined = (parent / imp).as_posix()
+                for ext in ("", ".ts", ".tsx", ".js", ".jsx", "/index.ts", "/index.tsx"):
+                    cand = Path(joined + ext).as_posix()
+                    if cand in rel_set and cand != rel and cand not in targets:
+                        targets.append(cand)
+
+        if targets:
+            connections.append(f"{rel} -> {', '.join(targets[:5])}")
+
+    return connections[:20]
+
+
+def _is_valid_edit_path(candidate: str) -> bool:
+    """Require a relative file path with an extension or directory separator (ignores section tags like EXPLORE)."""
+    if not candidate or any(ch in candidate for ch in ("*", "?", "<", ">", "|")):
+        return False
+    p = Path(candidate)
+    if p.is_absolute():
+        return False
+    return bool(p.suffix) or ("/" in candidate) or ("\\" in candidate)
+
+
+def extract_proposed_edits(reply_text: str) -> list[dict[str, str]]:
+    """Parse `lang:path` or `FILE: path` fenced code blocks from AI replies."""
+    edits: list[dict[str, str]] = []
+    seen_paths: set[str] = set()
+
+    # Pattern 1: ```python:path/to/file.py
+    pattern_colon = re.compile(r"```([A-Za-z0-9_+-]+):([^\r\n`]+)\r?\n(.*?)```", re.DOTALL)
+    for lang, raw_path, content in pattern_colon.findall(reply_text):
+        clean_path = raw_path.strip().strip("`\"'")
+        if _is_valid_edit_path(clean_path) and clean_path not in seen_paths:
+            seen_paths.add(clean_path)
+            edits.append({"path": clean_path, "language": lang.strip(), "content": content})
+
+    # Pattern 2: FILE: path/to/file.py\n```lang\n...```
+    pattern_file = re.compile(
+        r"(?:^|\n)(?:FILE|Path):\s*`?([^\r\n`]+)`?\s*\r?\n```([A-Za-z0-9_+-]*)\r?\n(.*?)```",
+        re.DOTALL | re.IGNORECASE,
+    )
+    for raw_path, lang, content in pattern_file.findall(reply_text):
+        clean_path = raw_path.strip().strip("`\"'")
+        if _is_valid_edit_path(clean_path) and clean_path not in seen_paths:
+            seen_paths.add(clean_path)
+            edits.append({"path": clean_path, "language": lang.strip() or "text", "content": content})
+
+    return edits
 
 
 def build_coworker_messages(
@@ -156,6 +242,7 @@ def build_coworker_messages(
     *,
     workflow: str = "coworker",
     analysis: Optional[dict[str, Any]] = None,
+    memories: Optional[list[dict[str, Any]]] = None,
 ) -> list[dict[str, str]]:
     """Build structured messages for project analysis, restructuring, or idea-to-app workflows."""
     system_prompt = (
@@ -164,6 +251,10 @@ def build_coworker_messages(
         "and explicit verification commands. Never invent files that were not observed."
     )
     context_lines = [f"Workflow: {workflow}"]
+    if memories:
+        mem_items = "; ".join(str(m.get("content", "")) for m in memories[:10] if m.get("content"))
+        if mem_items:
+            context_lines.append(f"Saved User Memory: {mem_items}")
     if analysis:
         context_lines.append(
             f"Workspace: {analysis.get('workspace')} | Stacks: {', '.join(analysis.get('detected_stacks', [])) or 'Unknown'} "
@@ -237,6 +328,14 @@ def apply_file_change(
     backup_path: Optional[str] = None
 
     if target.is_file():
+        existing_size = target.stat().st_size
+        stripped_lines = [
+            ln.strip()
+            for ln in new_content.splitlines()
+            if ln.strip() and not ln.strip().startswith("#")
+        ]
+        if existing_size > 200 and not stripped_lines:
+            raise ValueError(f"Refusing to overwrite {relative_path} with a comment-only placeholder.")
         b_dir = Path(backup_dir) if backup_dir else (root / "storage" / "backups")
         b_dir.mkdir(parents=True, exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -289,3 +388,34 @@ def run_workspace_verification(workspace_root: str | Path) -> dict[str, Any]:
         })
 
     return {"passed": all_passed, "checks": results}
+
+
+def launch_workspace_app(workspace_root: str | Path, entry: Optional[str] = None) -> dict[str, Any]:
+    """Launch an application entrypoint inside the workspace in its own process."""
+    root = Path(workspace_root).expanduser().resolve()
+    if not root.is_dir():
+        raise FileNotFoundError(f"Workspace not found: {root}")
+
+    selected = (entry or "").strip()
+    if not selected:
+        for candidate in ("iniya_desktop.py", "app.py", "main.py", "agent.py", "run_iniya_desktop.bat", "run_mycloudagent.bat"):
+            if (root / candidate).is_file():
+                selected = candidate
+                break
+    if not selected:
+        raise FileNotFoundError("No runnable entrypoint found in workspace.")
+
+    target = _resolve_safe_path(root, selected)
+    if not target.is_file():
+        raise FileNotFoundError(f"Entrypoint not found: {selected}")
+
+    if target.suffix.lower() == ".py":
+        cmd = [sys.executable, str(target)]
+    elif target.suffix.lower() in (".bat", ".cmd"):
+        cmd = ["cmd.exe", "/c", str(target)]
+    else:
+        raise ValueError(f"Unsupported launch target type: {target.suffix}")
+
+    creation_flags = getattr(subprocess, "CREATE_NEW_CONSOLE", 0)
+    proc = subprocess.Popen(cmd, cwd=str(root), creationflags=creation_flags)
+    return {"launched": selected, "pid": proc.pid, "command": " ".join(cmd)}

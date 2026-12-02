@@ -2,13 +2,166 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+@layer base {
+  button,
+  [type="button"],
+  [type="submit"],
+  [type="reset"] {
+    background-color: transparent;
+    color: inherit;
+  }
+}
+
+:root,
+:root[data-theme="dark"] {
   color-scheme: dark;
+  --bg-app: #1c1b18;
+  --bg-sidebar: #141311;
+  --bg-panel: #171614;
+  --bg-surface: #272521;
+  --bg-surface-hover: #33302b;
+  --bg-input: #262420;
+  --bg-user-msg: #302d28;
+  --bg-assistant-msg: #24221e;
+  --bg-code: #151412;
+  --border-subtle: #3a3630;
+  --border-strong: #524d45;
+  --text-primary: #f7f5f0;
+  --text-secondary: #d4cfc5;
+  --text-muted: #ada79c;
+  --accent: #e27d5c;
+  --accent-hover: #ed8e6f;
+  --accent-fg: #141311;
+  --accent-soft: rgba(226, 125, 92, 0.18);
+  --accent-border: rgba(226, 125, 92, 0.55);
+  --status-ok-bg: #123528;
+  --status-ok-text: #6ee7b7;
+  --status-err-bg: #3b1721;
+  --status-err-text: #fda4af;
+  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-app: #faf8f3;
+  --bg-sidebar: #ece7dc;
+  --bg-panel: #f4f0e6;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #e4ded0;
+  --bg-input: #ffffff;
+  --bg-user-msg: #e8e1d1;
+  --bg-assistant-msg: #ffffff;
+  --bg-code: #f3efe6;
+  --border-subtle: #cfc8b8;
+  --border-strong: #b3aa96;
+  --text-primary: #141311;
+  --text-secondary: #33302b;
+  --text-muted: #57534a;
+  --accent: #b84d2b;
+  --accent-hover: #9e3f20;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(184, 77, 43, 0.14);
+  --accent-border: rgba(184, 77, 43, 0.5);
+  --status-ok-bg: #dcfce7;
+  --status-ok-text: #14532d;
+  --status-err-bg: #ffe4e6;
+  --status-err-text: #881337;
+  --shadow-card: 0 1px 4px rgba(20, 19, 17, 0.08);
+}
+
+:root[data-theme="modern"] {
+  color-scheme: dark;
+  --bg-app: #0f172a;
+  --bg-sidebar: #090d1a;
+  --bg-panel: #11192e;
+  --bg-surface: #1b2540;
+  --bg-surface-hover: #253357;
+  --bg-input: #172038;
+  --bg-user-msg: #233054;
+  --bg-assistant-msg: #161f36;
+  --bg-code: #0b1121;
+  --border-subtle: #2e3d63;
+  --border-strong: #465b8f;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent: #6366f1;
+  --accent-hover: #818cf8;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(99, 102, 241, 0.2);
+  --accent-border: rgba(129, 140, 248, 0.55);
+  --status-ok-bg: #0f3640;
+  --status-ok-text: #67e8f9;
+  --status-err-bg: #3f1523;
+  --status-err-text: #fda4af;
+  --shadow-card: 0 2px 10px rgba(2, 6, 23, 0.45);
+}
+
+:root[data-theme="classic"] {
+  color-scheme: light;
+  --bg-app: #ffffff;
+  --bg-sidebar: #eef2f6;
+  --bg-panel: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #e2e8f0;
+  --bg-input: #ffffff;
+  --bg-user-msg: #dbeafe;
+  --bg-assistant-msg: #f8fafc;
+  --bg-code: #f1f5f9;
+  --border-subtle: #cbd5e1;
+  --border-strong: #94a3b8;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(29, 78, 216, 0.12);
+  --accent-border: rgba(29, 78, 216, 0.45);
+  --status-ok-bg: #dcfce7;
+  --status-ok-text: #14532d;
+  --status-err-bg: #fee2e2;
+  --status-err-text: #7f1d1d;
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.08);
 }
 
 body {
   margin: 0;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background-color: #1b1a18;
-  color: #eceae4;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+select,
+option {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
 }

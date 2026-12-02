@@ -1,4 +1,9 @@
-export const BACKEND_URL = "http://127.0.0.1:8765";
+export const BACKEND_URL =
+  typeof window !== "undefined" &&
+  window.location.protocol.startsWith("http") &&
+  window.location.port !== "1420"
+    ? ""
+    : "http://127.0.0.1:8765";
 
 export interface TreeNode {
   name: string;
@@ -15,6 +20,7 @@ export interface WorkspaceAnalysis {
   detected_stacks: string[];
   extensions: Record<string, number>;
   entrypoints: string[];
+  interconnections?: string[];
   findings: { severity: string; title: string; detail: string }[];
   tree: TreeNode[];
 }
@@ -24,6 +30,8 @@ export interface McpServerInfo {
   enabled: boolean;
   transport: string;
   command: string;
+  command_available?: boolean;
+  args?: string[];
   permissions: string[];
   description: string;
 }

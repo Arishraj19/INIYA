@@ -12,6 +12,11 @@ dist/
 build/
 .pytest_cache/
 
+# Node / Tauri / Rust build outputs
+node_modules/
+target/
+desktop/dist/
+
 # Runtime storage & local state
 storage/
 memory.json
