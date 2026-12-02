@@ -1,0 +1,28 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "enabled": false,
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "."],
+      "permissions": ["read"],
+      "description": "Read-only workspace inspection via MCP filesystem server"
+    },
+    "sqlite": {
+      "enabled": false,
+      "transport": "stdio",
+      "command": "uvx",
+      "args": ["mcp-server-sqlite", "--db-path", "storage/mycloudagent.db"],
+      "permissions": ["read"],
+      "description": "Query MyCloudAgent SQLite database via MCP"
+    },
+    "git": {
+      "enabled": false,
+      "transport": "stdio",
+      "command": "uvx",
+      "args": ["mcp-server-git", "--repository", "."],
+      "permissions": ["read"],
+      "description": "Inspect git status, diffs, and history via MCP"
+    }
+  }
+}

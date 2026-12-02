@@ -1,0 +1,64 @@
+{
+  "app_name": "INIYA",
+  "version": "2.1.0",
+  "execution_mode": "local",
+  "hardware_budget": {
+    "system_ram_gb": 8,
+    "target_idle_ram_mb": 1800,
+    "prefer_quantized_models": true
+  },
+  "backend": {
+    "host": "127.0.0.1",
+    "port": 8765
+  },
+  "providers": {
+    "ollama": {
+      "enabled": true,
+      "base_url": "http://localhost:11434",
+      "default_model": "llama3.2:3b",
+      "recommended_models": [
+        "llama3.2:3b",
+        "phi3:mini",
+        "qwen2.5:3b",
+        "gemma2:2b",
+        "llama3.2:1b"
+      ]
+    },
+    "llama_cpp": {
+      "enabled": false,
+      "base_url": "http://127.0.0.1:8080/v1",
+      "default_model": "local-gguf"
+    },
+    "anthropic": {
+      "enabled": false,
+      "base_url": "https://api.anthropic.com/v1",
+      "model": "claude-sonnet-4-20250514",
+      "api_key_env": "ANTHROPIC_API_KEY"
+    },
+    "openai_compatible": {
+      "enabled": false,
+      "base_url": "https://api.openai.com/v1",
+      "model": "gpt-4o-mini",
+      "api_key_env": "OPENAI_API_KEY"
+    }
+  },
+  "coworker": {
+    "default_workspace": ".",
+    "require_diff_approval": true,
+    "auto_escalate_after_local_failures": 2,
+    "ignored_dirs": [
+      ".git",
+      ".venv",
+      "node_modules",
+      "__pycache__",
+      "target",
+      "dist",
+      "build",
+      "storage"
+    ],
+    "verification_hooks": [
+      "python -m py_compile",
+      "python -m unittest discover -s tests -v"
+    ]
+  }
+}
