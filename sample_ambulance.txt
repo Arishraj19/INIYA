@@ -1,0 +1,12 @@
+﻿Ambulance Management System
+
+Modules:
+1. Hospital Registration
+2. Ambulance Registration
+3. Driver Management
+4. Emergency Request Management
+5. Ambulance Tracking
+6. Patient Transport Management
+7. Admin Dashboard
+
+The system helps hospitals request ambulances during emergencies.

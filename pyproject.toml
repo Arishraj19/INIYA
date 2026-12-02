@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mycloudagent"
+version = "1.0.0"
+description = "MyCloudAgent - PyQt5 desktop and CLI AI engineering assistant (Ollama + SQLite)"
+requires-python = ">=3.10"
+dependencies = [
+    "PyQt5>=5.15.11",
+    "requests>=2.31.0",
+    "pypdf>=4.0.0",
+    "python-docx>=1.1.0",
+]
+
+[project.scripts]
+mycloudagent = "app:main"
+
+[tool.setuptools]
+py-modules = ["app"]

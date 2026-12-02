@@ -1,0 +1,17 @@
+# Secrets & environment
+key.txt
+.env
+*.key
+
+# Python & virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Runtime storage & local state
+storage/
+memory.json
